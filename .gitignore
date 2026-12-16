@@ -1,0 +1,4 @@
+config.php
+*.fdb
+*.log
+.DS_Store
