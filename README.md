@@ -1,5 +1,7 @@
 # Controle de Validade (lotes e vencimentos)
 
+[![CI](https://github.com/0lucasf/controle-validade/actions/workflows/ci.yml/badge.svg)](https://github.com/0lucasf/controle-validade/actions/workflows/ci.yml)
+
 Mercadinho e farmácia pequena perdem dinheiro com produto vencendo na
 prateleira: a pessoa só percebe quando o cliente reclama ou quando vai
 fazer o inventário. E quase todo sistema comercial desse ramo aqui no
@@ -9,6 +11,14 @@ propósito, para aprender o banco que o mercado local realmente usa.
 O sistema controla cada lote que entra, com número, data de validade e
 custo. A página inicial mostra o que já venceu, o que vence em até 7 e
 em até 30 dias, e quanto dinheiro está parado nessa mercadoria.
+
+
+## Telas
+
+Capturas reais do sistema rodando localmente, com os dados fictícios de exemplo do `database.sql`:
+
+![Painel de alertas de vencimento](docs/screenshots/alertas.png)
+![Lista de lotes ordenada por vencimento](docs/screenshots/lotes.png)
 
 ## O que dá para fazer
 
@@ -66,8 +76,10 @@ Acesse <http://localhost:8010> e entre com o usuário de exemplo:
 
 Os produtos e lotes de exemplo são fictícios, com datas relativas a
 hoje para os alertas aparecerem — inclusive um lote já vencido. O
-script `database.sql` cria um banco novo; para recomeçar do zero,
-apague o arquivo `.fdb` e rode o script de novo.
+script `database.sql` cria um banco **novo** — ele não serve para
+atualizar um banco que já tem dados (veja "Backup e atualização"
+abaixo). Para testar do zero, crie o banco de teste com outro nome de
+arquivo `.fdb`, sem apagar o banco que está em uso.
 
 ## Estrutura
 
@@ -90,3 +102,124 @@ leitura de código de barras pela câmera, aviso por WhatsApp quando algo
 está vencendo, nem controle de quem pode fazer baixa (hoje é um único
 tipo de usuário). Testei com Firebird 3.0 e PHP 8.3 no Linux; no
 Windows deve funcionar igual, só muda o caminho do arquivo `.fdb`.
+
+## Modelagem do banco
+
+```mermaid
+erDiagram
+    PRODUTOS ||--o{ LOTES : "entra em"
+    LOTES ||--o{ MOVIMENTACOES : movimenta
+    USUARIOS ||--o{ MOVIMENTACOES : "faz a baixa"
+    USUARIOS {
+        int id PK
+        string email UK
+        string senha_hash
+    }
+    PRODUTOS {
+        int id PK
+        string nome
+        string codigo
+        string unidade
+        smallint ativo
+    }
+    LOTES {
+        int id PK
+        int produto_id FK
+        string numero
+        date validade
+        int quantidade "saldo mantido pela trigger"
+        decimal custo
+    }
+    MOVIMENTACOES {
+        int id PK
+        int lote_id FK
+        string tipo "ENTRADA, SAIDA, BAIXA"
+        int quantidade
+        string motivo
+        int usuario_id FK
+    }
+```
+
+## Regras de negócio e exemplo
+
+- **Saldo é do banco** (trigger `trg_movimentacoes_saldo`): toda
+  movimentação ajusta `lotes.quantidade`; saída/baixa maior que o saldo é
+  recusada com a exception `ex_saldo_insuficiente`, mesmo gravando direto
+  na tabela. Exemplo fictício: lote com entrada de 24 e saída de 10 fica
+  com saldo 14; tentar baixar 15 é recusado e nada é gravado.
+- **Baixa exige motivo** (vencido, avaria etc.) e fica no histórico com o
+  usuário que fez; saída comum é venda/uso.
+- **Alertas**: a view `vw_lotes` calcula `dias_para_vencer`; o painel
+  separa vencidos, vencendo em até 7 dias e em até 30 dias, somando o
+  valor em risco (`quantidade × custo`) de cada grupo.
+- **Ordem de saída**: a lista de lotes é ordenada por validade — o que
+  vence primeiro aparece primeiro (FEFO na prática da prateleira).
+- IDs por generator + trigger (estilo clássico do Firebird), de propósito
+  diferente do `IDENTITY` usado nos outros projetos.
+
+## Segurança e erros
+
+- Login com `password_verify` sobre hash bcrypt gravado no banco; a senha
+  de exemplo do `database.sql` é pública de propósito (é dado fictício de
+  estudo) e **precisa ser trocada** antes de qualquer uso real.
+- Sessão com cookie `httponly` e `samesite=Lax`, regeneração do ID de
+  sessão no login e token CSRF em todos os formulários que gravam dados.
+- Consultas com prepared statements do PDO; saída escapada com
+  `htmlspecialchars`.
+- O `config.php` (caminho do `.fdb` e senha do Firebird) fica fora do Git
+  pelo `.gitignore`. Em uso real, crie um usuário Firebird próprio para o
+  sistema em vez de usar o `SYSDBA`, e não exponha a porta 3050 na
+  internet.
+- Erros de regra do banco (exceptions próprias, `CHECK`s) são tratados na
+  tela com mensagem em português; erro inesperado de conexão aparece como
+  falha ao conectar — confira caminho do `.fdb`, senha e se o serviço do
+  Firebird está rodando.
+
+## Backup e atualização de um banco existente
+
+O `database.sql` é script de **criação**, não de migração: rodar de novo
+num banco existente não atualiza estrutura nem deve ser o caminho para
+"recomeçar". Apagar o `.fdb` apaga todos os dados de forma irreversível,
+então isso nunca é o procedimento padrão.
+
+Backup com a ferramenta oficial do Firebird (`gbak`), sem parar o banco:
+
+```bash
+gbak -b -user SYSDBA -password <senha> localhost:/caminho/banco.fdb backup-AAAA-MM-DD.fbk
+```
+
+Restauração (sempre para um arquivo **novo**, conferindo antes de trocar
+o banco em uso):
+
+```bash
+gbak -c -user SYSDBA -password <senha> backup-AAAA-MM-DD.fbk localhost:/caminho/banco-restaurado.fdb
+```
+
+Para atualizar a estrutura de um banco que já tem dados:
+
+1. Faça backup com `gbak` e guarde o `.fbk` fora da pasta do sistema.
+2. Aplique só as alterações novas (um `ALTER TABLE`, uma procedure
+   recriada com `CREATE OR ALTER`, um `CHECK` novo) num script separado,
+   testando antes numa cópia restaurada do backup.
+3. Se um `CHECK` novo recusar dados antigos, corrija os dados primeiro —
+   não force a alteração apagando registros.
+4. Só depois de conferir na cópia, aplique no banco em uso, de
+   preferência com ninguém usando o sistema.
+
+## Testes
+
+Não há suíte automatizada ainda; o CI confere a sintaxe de todos os
+arquivos PHP (`php -l`). Roteiro manual reproduzível, com o banco de
+exemplo recém-criado:
+
+1. Entrar com o usuário de exemplo: o painel mostra 1 lote vencido e os
+   grupos de 7/30 dias com valor em risco.
+2. Abrir Lotes e conferir a ordem por vencimento e os saldos
+   (entrada menos saída de cada lote).
+3. Tentar dar saída maior que o saldo de um lote: recusado com mensagem.
+4. Dar baixa com motivo num lote vencido e conferir no histórico.
+
+## Licença e autoria
+
+Feito por Lucas França como projeto de estudo/portfólio. Licença MIT —
+veja o arquivo [LICENSE](LICENSE).
