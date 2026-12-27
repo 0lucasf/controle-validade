@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 919" width="1080" height="919" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 951" width="1080" height="951" role="img" aria-labelledby="t d">
 <title id="t">Controle de validade — modelo de dados</title><desc id="d">Diagrama entidade-relacionamento do controle de validade: cada lote pertence a exatamente um produto e cada movimentação a exatamente um lote, mas usuario_id da movimentação aceita NULL, então uma movimentação pode ter zero ou um usuário; a trigger de saldo no banco mantém lotes.quantidade.</desc>
 <style>
   .bg{fill:#f6f8fb} .card{fill:#ffffff;stroke:#c3cede;stroke-width:1.5}
@@ -36,123 +36,123 @@
     .grouplabel{fill:#9fb3c8} .arrow{fill:#9fb3c8} .arrowapp{fill:#f59e0b}
   }
 </style>
-<rect class="bg" x="0" y="0" width="1080" height="919" rx="18"/>
+<rect class="bg" x="0" y="0" width="1080" height="951" rx="18"/>
 <text class="title" x="40" y="48" text-anchor="start">Controle de validade — modelo de dados</text>
 <text class="subtitle" x="40" y="78" text-anchor="start">Firebird · database.sql (trigger de saldo)  ·  campo sem marca = NOT NULL  ·  NULL = aceita nulo</text>
 <line x1="40" y1="96" x2="1040" y2="96" stroke="#0b6e6e" stroke-width="3"/>
-<polyline class="rel" points="456,214 624,214"/>
-<circle cx="456" cy="214" r="4.5" class="arrow"/>
-<circle cx="624" cy="214" r="4.5" class="arrow"/>
-<polyline class="rel" points="834,377 834,461"/>
-<circle cx="834" cy="377" r="4.5" class="arrow"/>
-<circle cx="834" cy="461" r="4.5" class="arrow"/>
-<polyline class="rel" points="126,575 126,617 578,617 578,531 624,531"/>
-<circle cx="126" cy="575" r="4.5" class="arrow"/>
-<circle cx="624" cy="531" r="4.5" class="arrow"/>
-<rect class="card" x="36" y="128" width="420" height="195" rx="14"/>
-<path d="M36 142 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#15803d"/>
-<text class="head" x="54" y="158" text-anchor="start">produtos</text>
-<text class="headsub" x="440" y="157" text-anchor="end">item da prateleira</text>
-<text class="field" x="54" y="196" text-anchor="start">id</text>
-<text class="ftype" x="440" y="196" text-anchor="end">int  PK</text>
-<line x1="50" y1="204" x2="442" y2="204" class="rowline"/>
-<text class="field" x="54" y="223" text-anchor="start">nome</text>
-<text class="ftype" x="440" y="223" text-anchor="end">varchar</text>
-<line x1="50" y1="231" x2="442" y2="231" class="rowline"/>
-<text class="field" x="54" y="250" text-anchor="start">codigo</text>
-<text class="ftype" x="376" y="250" text-anchor="end">varchar</text>
-<text class="null" x="440" y="250" text-anchor="end">NULL</text>
-<line x1="50" y1="258" x2="442" y2="258" class="rowline"/>
-<text class="field" x="54" y="277" text-anchor="start">unidade</text>
-<text class="ftype" x="440" y="277" text-anchor="end">varchar</text>
-<line x1="50" y1="285" x2="442" y2="285" class="rowline"/>
-<text class="field" x="54" y="304" text-anchor="start">ativo</text>
-<text class="ftype" x="440" y="304" text-anchor="end">smallint</text>
-<rect class="card" x="624" y="128" width="420" height="249" rx="14"/>
-<path d="M624 142 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#15803d"/>
-<text class="head" x="642" y="158" text-anchor="start">lotes</text>
-<text class="headsub" x="1028" y="157" text-anchor="end">validade e saldo</text>
-<text class="field" x="642" y="196" text-anchor="start">id</text>
-<text class="ftype" x="1028" y="196" text-anchor="end">int  PK</text>
-<line x1="638" y1="204" x2="1030" y2="204" class="rowline"/>
-<text class="field" x="642" y="223" text-anchor="start">produto_id</text>
-<text class="ftype" x="1028" y="223" text-anchor="end">int  FK</text>
-<line x1="638" y1="231" x2="1030" y2="231" class="rowline"/>
-<text class="field" x="642" y="250" text-anchor="start">numero</text>
-<text class="ftype" x="1028" y="250" text-anchor="end">varchar</text>
-<line x1="638" y1="258" x2="1030" y2="258" class="rowline"/>
-<text class="field" x="642" y="277" text-anchor="start">validade</text>
-<text class="ftype" x="1028" y="277" text-anchor="end">date</text>
-<line x1="638" y1="285" x2="1030" y2="285" class="rowline"/>
-<text class="field" x="642" y="304" text-anchor="start">quantidade</text>
-<text class="ftype" x="1028" y="304" text-anchor="end">int</text>
-<line x1="638" y1="312" x2="1030" y2="312" class="rowline"/>
-<text class="field" x="642" y="331" text-anchor="start">custo</text>
-<text class="ftype" x="1028" y="331" text-anchor="end">decimal</text>
-<line x1="638" y1="339" x2="1030" y2="339" class="rowline"/>
-<text class="field" x="642" y="358" text-anchor="start">entrada_em</text>
-<text class="ftype" x="1028" y="358" text-anchor="end">date</text>
-<rect class="card" x="36" y="407" width="420" height="168" rx="14"/>
-<path d="M36 421 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#15803d"/>
-<text class="head" x="54" y="437" text-anchor="start">usuarios</text>
-<text class="headsub" x="440" y="436" text-anchor="end">login · quem deu baixa</text>
-<text class="field" x="54" y="475" text-anchor="start">id</text>
-<text class="ftype" x="440" y="475" text-anchor="end">int  PK</text>
-<line x1="50" y1="483" x2="442" y2="483" class="rowline"/>
-<text class="field" x="54" y="502" text-anchor="start">nome</text>
-<text class="ftype" x="440" y="502" text-anchor="end">varchar</text>
-<line x1="50" y1="510" x2="442" y2="510" class="rowline"/>
-<text class="field" x="54" y="529" text-anchor="start">email</text>
-<text class="ftype" x="440" y="529" text-anchor="end">varchar  UK</text>
-<line x1="50" y1="537" x2="442" y2="537" class="rowline"/>
-<text class="field" x="54" y="556" text-anchor="start">senha_hash</text>
-<text class="ftype" x="440" y="556" text-anchor="end">varchar</text>
-<rect class="card" x="624" y="461" width="420" height="249" rx="14"/>
-<path d="M624 475 a14 14 0 0 1 14 -14 h392 a14 14 0 0 1 14 14 v32 h-420 z" fill="#15803d"/>
-<text class="head" x="642" y="491" text-anchor="start">movimentacoes</text>
-<text class="headsub" x="1028" y="490" text-anchor="end">entrada, saída, baixa</text>
-<text class="field" x="642" y="529" text-anchor="start">id</text>
-<text class="ftype" x="1028" y="529" text-anchor="end">int  PK</text>
-<line x1="638" y1="537" x2="1030" y2="537" class="rowline"/>
-<text class="field" x="642" y="556" text-anchor="start">lote_id</text>
-<text class="ftype" x="1028" y="556" text-anchor="end">int  FK</text>
-<line x1="638" y1="564" x2="1030" y2="564" class="rowline"/>
-<text class="field" x="642" y="583" text-anchor="start">tipo</text>
-<text class="ftype" x="1028" y="583" text-anchor="end">varchar</text>
-<line x1="638" y1="591" x2="1030" y2="591" class="rowline"/>
-<text class="field" x="642" y="610" text-anchor="start">quantidade</text>
-<text class="ftype" x="1028" y="610" text-anchor="end">int</text>
-<line x1="638" y1="618" x2="1030" y2="618" class="rowline"/>
-<text class="field" x="642" y="637" text-anchor="start">motivo</text>
-<text class="ftype" x="964" y="637" text-anchor="end">varchar</text>
-<text class="null" x="1028" y="637" text-anchor="end">NULL</text>
-<line x1="638" y1="645" x2="1030" y2="645" class="rowline"/>
-<text class="field" x="642" y="664" text-anchor="start">usuario_id</text>
-<text class="ftype" x="964" y="664" text-anchor="end">int  FK</text>
-<text class="null" x="1028" y="664" text-anchor="end">NULL</text>
-<line x1="638" y1="672" x2="1030" y2="672" class="rowline"/>
-<text class="field" x="642" y="691" text-anchor="start">criado_em</text>
-<text class="ftype" x="1028" y="691" text-anchor="end">timestamp</text>
-<rect class="chip" x="458" y="198" width="164" height="32" rx="16"/>
+<polyline class="rel" points="410,214 670,214"/>
+<circle cx="410" cy="214" r="4.5" class="arrow"/>
+<circle cx="670" cy="214" r="4.5" class="arrow"/>
+<polyline class="rel" points="855,377 855,493"/>
+<circle cx="855" cy="377" r="4.5" class="arrow"/>
+<circle cx="855" cy="493" r="4.5" class="arrow"/>
+<polyline class="rel" points="130,575 130,617 624,617 624,563 670,563"/>
+<circle cx="130" cy="575" r="4.5" class="arrow"/>
+<circle cx="670" cy="563" r="4.5" class="arrow"/>
+<rect class="card" x="40" y="128" width="370" height="195" rx="14"/>
+<path d="M40 142 a14 14 0 0 1 14 -14 h342 a14 14 0 0 1 14 14 v32 h-370 z" fill="#15803d"/>
+<text class="head" x="58" y="158" text-anchor="start">produtos</text>
+<text class="headsub" x="394" y="157" text-anchor="end">item da prateleira</text>
+<text class="field" x="58" y="196" text-anchor="start">id</text>
+<text class="ftype" x="394" y="196" text-anchor="end">int  PK</text>
+<line x1="54" y1="204" x2="398" y2="204" class="rowline"/>
+<text class="field" x="58" y="223" text-anchor="start">nome</text>
+<text class="ftype" x="394" y="223" text-anchor="end">varchar</text>
+<line x1="54" y1="231" x2="398" y2="231" class="rowline"/>
+<text class="field" x="58" y="250" text-anchor="start">codigo</text>
+<text class="ftype" x="330" y="250" text-anchor="end">varchar</text>
+<text class="null" x="394" y="250" text-anchor="end">NULL</text>
+<line x1="54" y1="258" x2="398" y2="258" class="rowline"/>
+<text class="field" x="58" y="277" text-anchor="start">unidade</text>
+<text class="ftype" x="394" y="277" text-anchor="end">varchar</text>
+<line x1="54" y1="285" x2="398" y2="285" class="rowline"/>
+<text class="field" x="58" y="304" text-anchor="start">ativo</text>
+<text class="ftype" x="394" y="304" text-anchor="end">smallint</text>
+<rect class="card" x="670" y="128" width="370" height="249" rx="14"/>
+<path d="M670 142 a14 14 0 0 1 14 -14 h342 a14 14 0 0 1 14 14 v32 h-370 z" fill="#15803d"/>
+<text class="head" x="688" y="158" text-anchor="start">lotes</text>
+<text class="headsub" x="1024" y="157" text-anchor="end">validade e saldo</text>
+<text class="field" x="688" y="196" text-anchor="start">id</text>
+<text class="ftype" x="1024" y="196" text-anchor="end">int  PK</text>
+<line x1="684" y1="204" x2="1026" y2="204" class="rowline"/>
+<text class="field" x="688" y="223" text-anchor="start">produto_id</text>
+<text class="ftype" x="1024" y="223" text-anchor="end">int  FK</text>
+<line x1="684" y1="231" x2="1026" y2="231" class="rowline"/>
+<text class="field" x="688" y="250" text-anchor="start">numero</text>
+<text class="ftype" x="1024" y="250" text-anchor="end">varchar</text>
+<line x1="684" y1="258" x2="1026" y2="258" class="rowline"/>
+<text class="field" x="688" y="277" text-anchor="start">validade</text>
+<text class="ftype" x="1024" y="277" text-anchor="end">date</text>
+<line x1="684" y1="285" x2="1026" y2="285" class="rowline"/>
+<text class="field" x="688" y="304" text-anchor="start">quantidade</text>
+<text class="ftype" x="1024" y="304" text-anchor="end">int</text>
+<line x1="684" y1="312" x2="1026" y2="312" class="rowline"/>
+<text class="field" x="688" y="331" text-anchor="start">custo</text>
+<text class="ftype" x="1024" y="331" text-anchor="end">decimal</text>
+<line x1="684" y1="339" x2="1026" y2="339" class="rowline"/>
+<text class="field" x="688" y="358" text-anchor="start">entrada_em</text>
+<text class="ftype" x="1024" y="358" text-anchor="end">date</text>
+<rect class="card" x="40" y="407" width="370" height="168" rx="14"/>
+<path d="M40 421 a14 14 0 0 1 14 -14 h342 a14 14 0 0 1 14 14 v32 h-370 z" fill="#15803d"/>
+<text class="head" x="58" y="437" text-anchor="start">usuarios</text>
+<text class="headsub" x="394" y="436" text-anchor="end">login · quem deu baixa</text>
+<text class="field" x="58" y="475" text-anchor="start">id</text>
+<text class="ftype" x="394" y="475" text-anchor="end">int  PK</text>
+<line x1="54" y1="483" x2="398" y2="483" class="rowline"/>
+<text class="field" x="58" y="502" text-anchor="start">nome</text>
+<text class="ftype" x="394" y="502" text-anchor="end">varchar</text>
+<line x1="54" y1="510" x2="398" y2="510" class="rowline"/>
+<text class="field" x="58" y="529" text-anchor="start">email</text>
+<text class="ftype" x="394" y="529" text-anchor="end">varchar  UK</text>
+<line x1="54" y1="537" x2="398" y2="537" class="rowline"/>
+<text class="field" x="58" y="556" text-anchor="start">senha_hash</text>
+<text class="ftype" x="394" y="556" text-anchor="end">varchar</text>
+<rect class="card" x="670" y="493" width="370" height="249" rx="14"/>
+<path d="M670 507 a14 14 0 0 1 14 -14 h342 a14 14 0 0 1 14 14 v32 h-370 z" fill="#15803d"/>
+<text class="head" x="688" y="523" text-anchor="start">movimentacoes</text>
+<text class="headsub" x="1024" y="522" text-anchor="end">entrada, saída, baixa</text>
+<text class="field" x="688" y="561" text-anchor="start">id</text>
+<text class="ftype" x="1024" y="561" text-anchor="end">int  PK</text>
+<line x1="684" y1="569" x2="1026" y2="569" class="rowline"/>
+<text class="field" x="688" y="588" text-anchor="start">lote_id</text>
+<text class="ftype" x="1024" y="588" text-anchor="end">int  FK</text>
+<line x1="684" y1="596" x2="1026" y2="596" class="rowline"/>
+<text class="field" x="688" y="615" text-anchor="start">tipo</text>
+<text class="ftype" x="1024" y="615" text-anchor="end">varchar</text>
+<line x1="684" y1="623" x2="1026" y2="623" class="rowline"/>
+<text class="field" x="688" y="642" text-anchor="start">quantidade</text>
+<text class="ftype" x="1024" y="642" text-anchor="end">int</text>
+<line x1="684" y1="650" x2="1026" y2="650" class="rowline"/>
+<text class="field" x="688" y="669" text-anchor="start">motivo</text>
+<text class="ftype" x="960" y="669" text-anchor="end">varchar</text>
+<text class="null" x="1024" y="669" text-anchor="end">NULL</text>
+<line x1="684" y1="677" x2="1026" y2="677" class="rowline"/>
+<text class="field" x="688" y="696" text-anchor="start">usuario_id</text>
+<text class="ftype" x="960" y="696" text-anchor="end">int  FK</text>
+<text class="null" x="1024" y="696" text-anchor="end">NULL</text>
+<line x1="684" y1="704" x2="1026" y2="704" class="rowline"/>
+<text class="field" x="688" y="723" text-anchor="start">criado_em</text>
+<text class="ftype" x="1024" y="723" text-anchor="end">timestamp</text>
+<rect class="chip" x="437" y="198" width="207" height="32" rx="16"/>
 <text class="chiptxt" x="540" y="219" text-anchor="middle">produto_id NOT NULL</text>
-<text class="card-n" x="480" y="188" text-anchor="middle">1</text>
-<text class="card-n" x="600" y="188" text-anchor="middle">0..N</text>
-<rect class="chip" x="763" y="403" width="142" height="32" rx="16"/>
-<text class="chiptxt" x="834" y="424" text-anchor="middle">lote_id NOT NULL</text>
-<text class="card-n" x="850" y="401" text-anchor="middle">1</text>
-<text class="card-n" x="850" y="447" text-anchor="middle">0..N</text>
-<rect class="chip" x="274" y="601" width="157" height="32" rx="16"/>
+<text class="card-n" x="438" y="188" text-anchor="middle">1</text>
+<text class="card-n" x="642" y="188" text-anchor="middle">0..N</text>
+<rect class="chip" x="768" y="419" width="174" height="32" rx="16"/>
+<text class="chiptxt" x="855" y="440" text-anchor="middle">lote_id NOT NULL</text>
+<text class="card-n" x="873" y="401" text-anchor="middle">1</text>
+<text class="card-n" x="873" y="481" text-anchor="middle">0..N</text>
+<rect class="chip" x="257" y="601" width="190" height="32" rx="16"/>
 <text class="chiptxt" x="352" y="622" text-anchor="middle">usuario_id FK NULL</text>
-<text class="card-n" x="142" y="599" text-anchor="middle">0..1</text>
-<text class="card-n" x="594" y="513" text-anchor="middle">0..N</text>
-<rect class="card" x="40" y="750" width="1000" height="133" rx="14"/>
-<line x1="540" y1="766" x2="540" y2="867" class="rowline"/>
-<text class="notehead" x="64" y="786" text-anchor="start">O banco garante (database.sql)</text>
-<text class="notehead" x="564" y="786" text-anchor="start">A aplicação garante (PHP)</text>
-<text class="note" x="64" y="816" text-anchor="start">• produto_id/lote_id NOT NULL; usuario_id NULL</text>
-<text class="note" x="64" y="841" text-anchor="start">• CHECK tipo e quantidade &gt; 0</text>
-<text class="note" x="64" y="866" text-anchor="start">• trigger mantém saldo e recusa saída sem saldo</text>
-<text class="note" x="564" y="816" text-anchor="start">• baixa exige motivo (vencido, avaria…)</text>
-<text class="note" x="564" y="841" text-anchor="start">• app grava usuario_id da sessão logada</text>
-<text class="note" x="564" y="866" text-anchor="start">• alertas 7/30 dias e ordem FEFO na tela</text>
+<text class="card-n" x="156" y="599" text-anchor="middle">0..1</text>
+<text class="card-n" x="640" y="545" text-anchor="middle">0..N</text>
+<rect class="card" x="40" y="782" width="1000" height="133" rx="14"/>
+<line x1="540" y1="798" x2="540" y2="899" class="rowline"/>
+<text class="notehead" x="64" y="818" text-anchor="start">O banco garante (database.sql)</text>
+<text class="notehead" x="564" y="818" text-anchor="start">A aplicação garante (PHP)</text>
+<text class="note" x="64" y="848" text-anchor="start">• produto_id/lote_id NOT NULL; usuario_id NULL</text>
+<text class="note" x="64" y="873" text-anchor="start">• CHECK tipo e quantidade &gt; 0</text>
+<text class="note" x="64" y="898" text-anchor="start">• trigger mantém saldo e recusa saída sem saldo</text>
+<text class="note" x="564" y="848" text-anchor="start">• baixa exige motivo (vencido, avaria…)</text>
+<text class="note" x="564" y="873" text-anchor="start">• app grava usuario_id da sessão logada</text>
+<text class="note" x="564" y="898" text-anchor="start">• alertas 7/30 dias e ordem FEFO na tela</text>
 </svg>

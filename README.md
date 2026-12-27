@@ -112,6 +112,8 @@ Windows deve funcionar igual, só muda o caminho do arquivo `.fdb`.
 
 ![Diagrama entidade-relacionamento do controle de validade: cada lote pertence a exatamente um produto e cada movimentação a exatamente um lote, mas usuario_id da movimentação aceita NULL, então uma movimentação pode ter zero ou um usuário; a trigger de saldo no banco mantém lotes.quantidade.](docs/diagrams/modelo-de-dados.svg)
 
+[Ampliar diagrama](docs/diagrams/modelo-de-dados.svg)
+
 Leitura do diagrama: a cardinalidade foi conferida no `database.sql` — FK marcada `NULL` é opcional (0..1) e campo sem marca é `NOT NULL`. O quadro inferior separa o que o **banco** garante (FK, `CHECK`, trigger, `ENUM`) do que a **aplicação** garante (regra no PHP). Fonte editável (Mermaid): [docs/diagrams/modelo-de-dados.mmd](docs/diagrams/modelo-de-dados.mmd).
 
 ## Regras de negócio e exemplo
