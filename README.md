@@ -110,40 +110,9 @@ Windows deve funcionar igual, só muda o caminho do arquivo `.fdb`.
 
 ## Modelagem do banco
 
-```mermaid
-erDiagram
-    PRODUTOS ||--o{ LOTES : "entra em"
-    LOTES ||--o{ MOVIMENTACOES : movimenta
-    USUARIOS ||--o{ MOVIMENTACOES : "faz a baixa"
-    USUARIOS {
-        int id PK
-        string email UK
-        string senha_hash
-    }
-    PRODUTOS {
-        int id PK
-        string nome
-        string codigo
-        string unidade
-        smallint ativo
-    }
-    LOTES {
-        int id PK
-        int produto_id FK
-        string numero
-        date validade
-        int quantidade "saldo mantido pela trigger"
-        decimal custo
-    }
-    MOVIMENTACOES {
-        int id PK
-        int lote_id FK
-        string tipo "ENTRADA, SAIDA, BAIXA"
-        int quantidade
-        string motivo
-        int usuario_id FK
-    }
-```
+![Diagrama entidade-relacionamento do controle de validade: cada lote pertence a exatamente um produto e cada movimentação a exatamente um lote, mas usuario_id da movimentação aceita NULL, então uma movimentação pode ter zero ou um usuário; a trigger de saldo no banco mantém lotes.quantidade.](docs/diagrams/modelo-de-dados.svg)
+
+Leitura do diagrama: a cardinalidade foi conferida no `database.sql` — FK marcada `NULL` é opcional (0..1) e campo sem marca é `NOT NULL`. O quadro inferior separa o que o **banco** garante (FK, `CHECK`, trigger, `ENUM`) do que a **aplicação** garante (regra no PHP). Fonte editável (Mermaid): [docs/diagrams/modelo-de-dados.mmd](docs/diagrams/modelo-de-dados.mmd).
 
 ## Regras de negócio e exemplo
 
