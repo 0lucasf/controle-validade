@@ -2,7 +2,11 @@
    Antes de rodar, ajuste o caminho do arquivo .fdb e a senha do SYSDBA
    nas duas linhas abaixo (CREATE DATABASE e CONNECT).
 
-   Rodar com:  isql -user SYSDBA -password <senha> -input database.sql
+   Rodar com a senha numa variável de ambiente temporária, lida sem eco:
+     read -r -s -p 'Senha do SYSDBA: ' ISC_PASSWORD; echo
+     export ISC_USER=SYSDBA ISC_PASSWORD
+     isql -input database.sql
+     unset ISC_PASSWORD
    (no Linux o comando pode se chamar isql-fb) */
 
 CREATE DATABASE 'localhost:/caminho/para/controle_validade.fdb'

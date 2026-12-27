@@ -57,8 +57,13 @@ Firebird 3 (ou mais novo) rodando.
 
 ```bash
 # 1. ajuste o caminho do .fdb e a senha do SYSDBA no database.sql
-#    (nas linhas CREATE DATABASE e CONNECT) e crie o banco:
-isql -user SYSDBA -password <senha> -input database.sql
+#    (nas linhas CREATE DATABASE e CONNECT) e crie o banco.
+#    A senha vai numa variável de ambiente temporária, lida sem eco
+#    (não fica no histórico do shell) e apagada logo depois:
+read -r -s -p 'Senha do SYSDBA: ' ISC_PASSWORD; echo
+export ISC_USER=SYSDBA ISC_PASSWORD
+isql -input database.sql
+unset ISC_PASSWORD
 #    no Linux o comando pode se chamar isql-fb
 
 # 2. configure a conexão
@@ -185,14 +190,20 @@ então isso nunca é o procedimento padrão.
 Backup com a ferramenta oficial do Firebird (`gbak`), sem parar o banco:
 
 ```bash
-gbak -b -user SYSDBA -password <senha> localhost:/caminho/banco.fdb backup-AAAA-MM-DD.fbk
+read -r -s -p 'Senha do SYSDBA: ' ISC_PASSWORD; echo
+export ISC_USER=SYSDBA ISC_PASSWORD
+gbak -b localhost:/caminho/banco.fdb backup-AAAA-MM-DD.fbk
+unset ISC_PASSWORD
 ```
 
 Restauração (sempre para um arquivo **novo**, conferindo antes de trocar
 o banco em uso):
 
 ```bash
-gbak -c -user SYSDBA -password <senha> backup-AAAA-MM-DD.fbk localhost:/caminho/banco-restaurado.fdb
+read -r -s -p 'Senha do SYSDBA: ' ISC_PASSWORD; echo
+export ISC_USER=SYSDBA ISC_PASSWORD
+gbak -c backup-AAAA-MM-DD.fbk localhost:/caminho/banco-restaurado.fdb
+unset ISC_PASSWORD
 ```
 
 Para atualizar a estrutura de um banco que já tem dados:
