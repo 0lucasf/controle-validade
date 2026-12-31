@@ -33,7 +33,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            php-cli php8.3-interbase php8.3-mbstring \
+            php-cli php-interbase php-mbstring \
             firebird3.0-server firebird3.0-utils
           sudo service firebird3.0 start || true
           php -m | grep -i firebird
