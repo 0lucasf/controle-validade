@@ -36,6 +36,8 @@ jobs:
             php-cli php-interbase php-mbstring \
             firebird3.0-server firebird3.0-utils
           sudo service firebird3.0 start || true
+          PORT=$(grep -o '[0-9]\+' /etc/firebird/3.0/service-port.conf 2>/dev/null | tail -1)
+          echo "FB_PORT=${PORT:-3050}" >> "$GITHUB_ENV"
           php -m | grep -i firebird
       - name: Criar banco de teste pelo database.sql
         run: |
@@ -44,7 +46,8 @@ jobs:
           echo "FB_PASS=$PASS" >> "$GITHUB_ENV"
           sudo mkdir -p /tmp/fbtest
           sudo chown firebird:firebird /tmp/fbtest
-          sed -e "s|/caminho/para/controle_validade.fdb|/tmp/fbtest/controle_validade.fdb|g" \
+          sed -e "s|localhost:|localhost/$FB_PORT:|g" \
+              -e "s|/caminho/para/controle_validade.fdb|/tmp/fbtest/controle_validade.fdb|g" \
               -e "s|PASSWORD 'masterkey'|PASSWORD '$PASS'|g" \
               database.sql > /tmp/criar.sql
           for i in $(seq 1 15); do
@@ -53,9 +56,10 @@ jobs:
           done
           test -f /tmp/fbtest/controle_validade.fdb
           echo "SELECT COUNT(*) FROM lotes;" | \
-            isql-fb -user SYSDBA -password "$PASS" "localhost:/tmp/fbtest/controle_validade.fdb"
+            isql-fb -user SYSDBA -password "$PASS" "localhost/$FB_PORT:/tmp/fbtest/controle_validade.fdb"
       - name: Testes de integração contra o Firebird real
         env:
+          TEST_FB_HOST: localhost/${{ env.FB_PORT }}
           TEST_FB_DB: /tmp/fbtest/controle_validade.fdb
           TEST_FB_USER: SYSDBA
           TEST_FB_PASS: ${{ env.FB_PASS }}
@@ -63,12 +67,12 @@ jobs:
       - name: Backup com gbak e restauração em arquivo novo
         run: |
           ANTES=$(echo "SELECT COUNT(*) FROM lotes;" | \
-            isql-fb -user SYSDBA -password "$FB_PASS" "localhost:/tmp/fbtest/controle_validade.fdb" | grep -o '[0-9]*' | tail -1)
+            isql-fb -user SYSDBA -password "$FB_PASS" "localhost/$FB_PORT:/tmp/fbtest/controle_validade.fdb" | grep -o '[0-9]*' | tail -1)
           gbak -b -user SYSDBA -password "$FB_PASS" \
-            localhost:/tmp/fbtest/controle_validade.fdb /tmp/fbtest/backup.fbk
+            localhost/$FB_PORT:/tmp/fbtest/controle_validade.fdb /tmp/fbtest/backup.fbk
           gbak -c -user SYSDBA -password "$FB_PASS" \
-            /tmp/fbtest/backup.fbk localhost:/tmp/fbtest/restaurado.fdb
+            /tmp/fbtest/backup.fbk localhost/$FB_PORT:/tmp/fbtest/restaurado.fdb
           DEPOIS=$(echo "SELECT COUNT(*) FROM lotes;" | \
-            isql-fb -user SYSDBA -password "$FB_PASS" "localhost:/tmp/fbtest/restaurado.fdb" | grep -o '[0-9]*' | tail -1)
+            isql-fb -user SYSDBA -password "$FB_PASS" "localhost/$FB_PORT:/tmp/fbtest/restaurado.fdb" | grep -o '[0-9]*' | tail -1)
           echo "lotes: antes=$ANTES depois=$DEPOIS"
           test "$ANTES" = "$DEPOIS"
