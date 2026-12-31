@@ -10,7 +10,10 @@ permissions:
 jobs:
   php-lint:
     name: Sintaxe PHP ${{ matrix.php }}
-    runs-on: ubuntu-latest
+    # Runner pinado: ubuntu-latest troca de release sozinho e mudaria
+    # as versões de PHP/Firebird vindas do apt sem ninguém decidir.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     strategy:
       matrix:
         php: ['8.2', '8.3']
@@ -28,7 +31,11 @@ jobs:
 
   integracao:
     name: Firebird 3 real (schema, integração, backup/restauração)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # CURRENT_DATE/TIMESTAMP dos testes no fuso do sistema, não em UTC.
+      TZ: America/Recife
     steps:
       - uses: actions/checkout@v7
       - name: Instalar PHP com pdo_firebird e o servidor Firebird 3
@@ -37,9 +44,21 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             php-cli php-interbase php-mbstring \
             firebird3.0-server firebird3.0-utils
-          sudo service firebird3.0 start || true
+          sudo service firebird3.0 start
           PORT=$(grep -o '[0-9]\+' /etc/firebird/3.0/service-port.conf 2>/dev/null | tail -1)
-          echo "FB_PORT=${PORT:-3050}" >> "$GITHUB_ENV"
+          PORT=${PORT:-3050}
+          echo "FB_PORT=$PORT" >> "$GITHUB_ENV"
+          # Espera a porta aceitar conexão (falha clara se o servidor não
+          # subir, em vez de mascarar com retry na criação do banco).
+          for i in $(seq 1 30); do
+            (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null && break
+            sleep 1
+          done
+          (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null || {
+            echo "Firebird não abriu a porta $PORT"; sudo service firebird3.0 status || true; exit 1; }
+          # Versões reais do run, para a evidência ser reproduzível.
+          php -v | head -1
+          dpkg-query -W -f='${Package} ${Version}\n' firebird3.0-server php-interbase
           php -m | grep -i firebird
       - name: Criar banco de teste pelo database.sql
         run: |
