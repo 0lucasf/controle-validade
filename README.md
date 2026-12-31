@@ -190,15 +190,27 @@ Para atualizar a estrutura de um banco que já tem dados:
 
 ## Testes
 
-Não há suíte automatizada ainda; o CI confere a sintaxe de todos os
-arquivos PHP (`php -l`). Roteiro manual reproduzível, com o banco de
-exemplo recém-criado:
+Suíte de integração em `tests/integracao.php` (12 casos), rodada no CI
+contra um **Firebird 3 real**: o workflow instala o servidor, cria o
+banco de teste pelo `database.sql`, roda os testes (funcional,
+login de exemplo, precisão monetária, transação/rollback e
+concorrência com dois processos disputando o mesmo registro) e faz
+backup com `gbak` restaurando num arquivo novo e comparando as
+contagens. Também confere a sintaxe PHP (`php -l`) em PHP 8.2 e 8.3.
 
-1. Entrar com o usuário de exemplo: o painel mostra 1 lote vencido e os
-   grupos de 7/30 dias com valor em risco.
-2. Abrir Lotes e conferir a ordem por vencimento e os saldos
-   (entrada menos saída de cada lote).
-3. Tentar dar saída maior que o saldo de um lote: recusado com mensagem.
+Para rodar local, com um banco descartável criado pelo `database.sql`:
+
+```bash
+TEST_FB_DB=/caminho/controle_validade_teste.fdb TEST_FB_USER=SYSDBA \
+TEST_FB_PASS=... php tests/integracao.php
+```
+
+Os testes usam dados fictícios com prefixo `TESTE-` e apagam tudo no
+fim. Roteiro manual rápido, com os exemplos recém-criados:
+
+1. Entrar com o usuário de exemplo: lote vencido e grupos de 7/30 dias.
+2. Conferir a ordem por vencimento e os saldos dos lotes.
+3. Tentar dar saída maior que o saldo de um lote: recusado.
 4. Dar baixa com motivo num lote vencido e conferir no histórico.
 
 ## Licença e autoria
