@@ -69,9 +69,9 @@ jobs:
           ANTES=$(echo "SELECT COUNT(*) FROM lotes;" | \
             isql-fb -user SYSDBA -password "$FB_PASS" "localhost/$FB_PORT:/tmp/fbtest/controle_validade.fdb" | grep -o '[0-9]*' | tail -1)
           gbak -b -user SYSDBA -password "$FB_PASS" \
-            localhost/$FB_PORT:/tmp/fbtest/controle_validade.fdb /tmp/fbtest/backup.fbk
+            localhost/$FB_PORT:/tmp/fbtest/controle_validade.fdb /tmp/backup.fbk
           gbak -c -user SYSDBA -password "$FB_PASS" \
-            /tmp/fbtest/backup.fbk localhost/$FB_PORT:/tmp/fbtest/restaurado.fdb
+            /tmp/backup.fbk localhost/$FB_PORT:/tmp/fbtest/restaurado.fdb
           DEPOIS=$(echo "SELECT COUNT(*) FROM lotes;" | \
             isql-fb -user SYSDBA -password "$FB_PASS" "localhost/$FB_PORT:/tmp/fbtest/restaurado.fdb" | grep -o '[0-9]*' | tail -1)
           echo "lotes: antes=$ANTES depois=$DEPOIS"
