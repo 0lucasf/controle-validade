@@ -46,9 +46,9 @@ jobs:
           sudo chown firebird:firebird /tmp/fbtest
           sed -e "s|/caminho/para/controle_validade.fdb|/tmp/fbtest/controle_validade.fdb|g" \
               -e "s|PASSWORD 'masterkey'|PASSWORD '$PASS'|g" \
-              database.sql > /tmp/fbtest/criar.sql
+              database.sql > /tmp/criar.sql
           for i in $(seq 1 15); do
-            isql-fb -input /tmp/fbtest/criar.sql && test -f /tmp/fbtest/controle_validade.fdb && break
+            isql-fb -input /tmp/criar.sql && test -f /tmp/fbtest/controle_validade.fdb && break
             sleep 2
           done
           test -f /tmp/fbtest/controle_validade.fdb
