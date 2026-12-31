@@ -215,7 +215,7 @@ concorrência com dois processos disputando o mesmo registro) e faz
 backup com `gbak` restaurando num arquivo novo e comparando as
 contagens. Também confere a sintaxe PHP (`php -l`) em PHP 8.2 e 8.3.
 
-Reprodutibilidade do CI: runner pinado em `ubuntu-24.04` (o
+Reprodutibilidade do CI: runner pinado em `ubuntu-26.04` (o
 `ubuntu-latest` troca de release sozinho e mudaria PHP/Firebird do
 apt sem decisão), servidor Firebird 3 instalado do apt dessa release
 com as versões impressas no log do run, banco descartável criado do
