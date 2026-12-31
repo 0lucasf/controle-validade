@@ -51,10 +51,10 @@ jobs:
           # Espera a porta aceitar conexão (falha clara se o servidor não
           # subir, em vez de mascarar com retry na criação do banco).
           for i in $(seq 1 30); do
-            (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null && break
+            (exec 3<>"/dev/tcp/localhost/$PORT") 2>/dev/null && break
             sleep 1
           done
-          (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null || {
+          (exec 3<>"/dev/tcp/localhost/$PORT") 2>/dev/null || {
             echo "Firebird não abriu a porta $PORT"; sudo service firebird3.0 status || true; exit 1; }
           # Versões reais do run, para a evidência ser reproduzível.
           php -v | head -1
