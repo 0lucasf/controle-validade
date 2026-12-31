@@ -14,19 +14,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = campo($_POST, 'email');
     $senha = campo($_POST, 'senha');
 
-    $stmt = conectar()->prepare('SELECT id, nome, senha_hash FROM usuarios WHERE email = ?');
-    $stmt->execute([$email]);
-    $usuario = $stmt->fetch();
+    $espera = loginBloqueadoSegundos($email);
+    if ($espera > 0) {
+        http_response_code(429);
+        header('Retry-After: ' . $espera);
+        $erro = 'Muitas tentativas de login. Aguarde ' . (int) ceil($espera / 60)
+            . ' minuto(s) e tente de novo.';
+    } elseif (credencialDemoBloqueada($email, $senha)) {
+        $erro = 'Esta é a credencial de demonstração e ela só funciona '
+            . 'em localhost. Troque a senha no banco para publicar.';
+    } else {
+        $stmt = conectar()->prepare('SELECT id, nome, senha_hash FROM usuarios WHERE email = ?');
+        $stmt->execute([$email]);
+        $usuario = $stmt->fetch();
 
-    if ($usuario && password_verify($senha, $usuario['SENHA_HASH'])) {
-        session_regenerate_id(true);
-        $_SESSION['usuario_id'] = (int) $usuario['ID'];
-        $_SESSION['usuario_nome'] = $usuario['NOME'];
-        $_SESSION['csrf'] = bin2hex(random_bytes(16));
-        header('Location: index.php');
-        exit;
+        $hash = $usuario ? $usuario['SENHA_HASH'] : HASH_DUMMY_LOGIN;
+        if ($usuario && password_verify($senha, $hash)) {
+            registrarSucessoLogin($email);
+            session_regenerate_id(true);
+            $_SESSION['usuario_id'] = (int) $usuario['ID'];
+            $_SESSION['usuario_nome'] = $usuario['NOME'];
+            $_SESSION['csrf'] = bin2hex(random_bytes(16));
+            header('Location: index.php');
+            exit;
+        }
+        registrarFalhaLogin($email);
+        $erro = 'E-mail ou senha não conferem.';
     }
-    $erro = 'E-mail ou senha não conferem.';
 }
 ?>
 <!DOCTYPE html>

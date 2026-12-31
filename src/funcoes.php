@@ -1,13 +1,17 @@
 <?php
 
+require_once __DIR__ . '/seguranca.php';
+
 function iniciarSessao(): void
 {
+    enviarHeadersSeguranca();
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
     }
     session_set_cookie_params([
         'httponly' => true,
         'samesite' => 'Lax',
+        'secure'   => requisicaoHttps(),
     ]);
     session_start();
 }

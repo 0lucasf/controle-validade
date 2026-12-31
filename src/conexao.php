@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/seguranca.php';
+
 function conectar(): PDO
 {
     static $pdo = null;
@@ -8,6 +10,7 @@ function conectar(): PDO
     }
 
     $config = require __DIR__ . '/../config.php';
+    exigirSenhaBancoSegura((string) ($config['senha'] ?? ''));
     $dsn = 'firebird:dbname=' . $config['host'] . ':' . $config['banco'] . ';charset=UTF8';
 
     $pdo = new PDO($dsn, $config['usuario'], $config['senha']);
