@@ -207,7 +207,7 @@ Para atualizar a estrutura de um banco que já tem dados:
 
 ## Testes
 
-Suíte de integração em `tests/integracao.php` (12 casos), rodada no CI
+Suíte de integração em `tests/integracao.php` (13 casos), rodada no CI
 contra um **Firebird 3 real**: o workflow instala o servidor, cria o
 banco de teste pelo `database.sql`, roda os testes (funcional,
 login de exemplo, precisão monetária, transação/rollback e
@@ -241,11 +241,11 @@ fim. Roteiro manual rápido, com os exemplos recém-criados:
 4. Dar baixa com motivo num lote vencido e conferir no histórico.
 
 Há ainda a suíte de segurança de login em `tests/seguranca.php`
-(17 casos, sem banco): limite de tentativas por conta + IP,
+(19 casos, sem banco): limite de tentativas por conta + IP,
 credencial de demonstração só em localhost e senha de banco
-padrão recusada fora de localhost. Ela roda no CI em PHP 8.2 e
+padrão recusada fora de localhost e página genérica de erro interno sem vazar detalhe. Ela roda no CI em PHP 8.2 e
 8.3 (`php tests/seguranca.php` para rodar local). Somando as
-suítes, o projeto tem 29 casos de teste.
+suítes, o projeto tem 32 casos de teste.
 
 ## Licença e autoria
 

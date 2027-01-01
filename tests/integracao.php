@@ -195,6 +195,19 @@ try {
             }
         })());
 
+    // --- Busca longa não estoura o LIKE (CAST no termo) ---------------
+    caso('busca com 100 caracteres não estoura o LIKE do Firebird',
+        (function () use ($pdo) {
+            $termo = '%' . str_repeat('x', 100) . '%';
+            $stmt = $pdo->prepare(
+                "SELECT COUNT(*) FROM vw_lotes"
+                . " WHERE UPPER(produto) LIKE UPPER(CAST(? AS VARCHAR(500))) ESCAPE '\\'"
+                . " OR UPPER(numero) LIKE UPPER(CAST(? AS VARCHAR(500))) ESCAPE '\\'"
+            );
+            $stmt->execute([$termo, $termo]);
+            return (int) $stmt->fetchColumn() === 0;
+        })());
+
     // --- Concorrência: duas saídas de 5 disputando saldo 7 ------------
     $processos = [];
     for ($i = 0; $i < 2; $i++) {

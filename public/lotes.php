@@ -22,7 +22,11 @@ if ($filtro === 'vencidos') {
 if ($busca !== '') {
     // O % da busca é texto, não curinga: escapa antes de montar o LIKE.
     $termo = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $busca) . '%';
-    $sql .= " AND (UPPER(produto) LIKE UPPER(?) ESCAPE '\\' OR UPPER(numero) LIKE UPPER(?) ESCAPE '\\')";
+    // CAST no termo: sem ele o Firebird infere o tamanho do parâmetro
+    // pela menor coluna (numero, VARCHAR(30)) e busca mais longa que
+    // isso estoura com erro de truncamento em vez de só não achar nada.
+    $sql .= " AND (UPPER(produto) LIKE UPPER(CAST(? AS VARCHAR(500))) ESCAPE '\\'"
+        . " OR UPPER(numero) LIKE UPPER(CAST(? AS VARCHAR(500))) ESCAPE '\\')";
     $params[] = $termo;
     $params[] = $termo;
 }
